@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2457a6">
+<link rel="manifest" href="manifest.json">
+<title>எளிய English பயிற்சி</title>
+<style>
+:root{--blue:#2457a6;--pale:#eef4ff;--ink:#17243a;--green:#16834a}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fc;color:var(--ink);font-family:system-ui,"Noto Sans Tamil",sans-serif}
+header{background:linear-gradient(135deg,#194889,#3979ce);color:white;padding:22px 18px 26px;border-radius:0 0 24px 24px}
+h1{font-size:24px;margin:0 0 6px}header p{margin:0;opacity:.95}
+main{max-width:760px;margin:auto;padding:14px}
+.card{background:white;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #16345b12}
+.progress{height:9px;background:#e6ebf4;border-radius:20px;overflow:hidden}.bar{height:100%;background:#20a46b;width:0}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+button,select,input{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;background:var(--blue);color:white;font-weight:650}
+button.secondary{background:var(--pale);color:var(--blue)}button.green{background:var(--green)}
+button:disabled{opacity:.45}
+select,input{padding:11px;border:1px solid #cbd5e1;border-radius:11px;background:white;max-width:100%}
+.lesson-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lesson{background:#f4f7fc;color:var(--ink);text-align:left;border:1px solid #e3eaf5}
+.lesson.active{border:2px solid var(--blue);background:#edf4ff}
+.big{font-size:46px;font-weight:800;text-align:center;padding:10px;color:var(--blue)}
+.word{font-size:30px;font-weight:750;text-align:center;padding:12px}
+.tamil{color:#52627a;font-size:14px;text-align:center}
+.target{background:#f5f8ff;border-radius:14px;padding:12px;margin:10px 0}
+.small{font-size:13px;color:#66758c}
+footer{text-align:center;padding:22px;color:#6b7890;font-size:13px}
+@media(min-width:600px){.lesson-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head>
+<body>
+<header><h1>எளிய English பயிற்சி</h1><p>எழுத்து → ஒலி → சொல் → வாக்கியம் → வாசிப்பு</p></header>
+<main>
+<section class="card">
+ <div class="row" style="justify-content:space-between"><strong>உங்கள் முன்னேற்றம்</strong><span id="progressText" class="small">0%</span></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <p class="small">தினமும் 10–15 நிமிடம் மெதுவாகப் பயிற்சி செய்யலாம்.</p>
+</section>
+<section class="card">
+ <strong>பாடத்தைத் தேர்வு செய்யுங்கள்</strong>
+ <div class="lesson-list" id="lessonList" style="margin-top:12px"></div>
+</section>
+<section class="card" id="study">
+ <div class="row" style="justify-content:space-between"><span id="lessonName"><b>பாடம் 1</b></span><span class="small" id="counter"></span></div>
+ <div class="target">
+  <div class="big" id="display">A</div>
+  <div class="tamil" id="hint">எழுத்தைப் பாருங்கள்; ஒலியைக் கேளுங்கள்.</div>
+ </div>
+ <div class="row" style="justify-content:center">
+  <button id="listen">🔊 கேட்க</button><button class="secondary" id="slow">🐢 மெதுவாக</button>
+ </div>
+ <div class="row" style="justify-content:space-between;margin-top:14px">
+  <button class="secondary" id="prev">← முந்தையது</button><button id="next">அடுத்தது →</button>
+ </div>
+</section>
+<section class="card">
+ <strong>நீங்கள் தட்டச்சு செய்து பாருங்கள்</strong>
+ <p class="small">கீழே உள்ள சொல்லைத் தட்டச்சு செய்து சரிபார்க்கவும். நீங்கள் தட்டச்சு செய்ததையே ஒலியாகக் கேட்கலாம்.</p>
+ <div class="word" id="typeTarget">A</div>
+ <div class="row"><input id="typed" placeholder="இங்கே English-ல் தட்டச்சு செய்யுங்கள்" style="flex:1;min-width:190px"><button id="sayTyped" class="secondary">என் சொல்லைக் கேட்க</button><button id="check">சரிபார்</button></div>
+ <p id="feedback" aria-live="polite"></p>
+</section>
+<section class="card">
+ <strong>எழுதி பயிற்சி செய்யுங்கள்</strong>
+ <p class="small">விரலால் எழுத்தைப் பயிற்சி செய்யலாம். (இந்தப் பகுதியில் எழுதியதை ஆப் தானாக அடையாளம் காணாது.)</p>
+ <canvas id="pad" width="900" height="280" style="width:100%;height:150px;border:1px dashed #9aabc2;border-radius:12px;touch-action:none;background:#fff"></canvas>
+ <div class="row" style="margin-top:8px"><button class="secondary" id="clear">அழிக்க</button></div>
+</section>
+</main><footer>ஒலி உங்கள் மொபைல் / Chrome-இன் English voice வசதியைப் பொறுத்தது.</footer>
+<script>
+const lessons=[
+{name:"A–Z பெரிய எழுத்து",items:"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),hint:"பெரிய எழுத்தைப் பாருங்கள்."},
+{name:"a–z சிறிய எழுத்து",items:"abcdefghijklmnopqrstuvwxyz".split(""),hint:"சிறிய எழுத்தைப் பாருங்கள்."},
+{name:"எழுத்து ஒலிகள்",items:["a – அ/அ","b – ப்","c – க்/ஸ்","d – ட்","e – எ","f – ஃப்","g – க்/ஜ்","h – ஹ்","i – இ","j – ஜ்","k – க்","l – ல்","m – ம்","n – ந்","o – ஒ","p – ப்","q – க்வ்","r – ர்","s – ஸ்","t – ட்","u – அ","v – வ்","w – வ்","x – க்ஸ்","y – ய்","z – ஸ்"],hint:"ஒலியைக் கவனமாகக் கேளுங்கள்."},
+{name:"2 எழுத்துச் சொற்கள்",items:["am","an","at","as","in","it","is","on","up","us","to","no","go","he","we","me","be","do","if","of"],hint:"ஒவ்வொரு எழுத்தின் ஒலியையும் சேர்த்துப் படியுங்கள்."},
+{name:"3 எழுத்துச் சொற்கள்",items:["cat","bat","mat","rat","hat","sun","run","fun","pen","hen","ten","red","bed","big","pig","sit","pin","top","pot","dog","box","cup","bus","map"],hint:"முதல் ஒலி + நடு ஒலி + கடைசி ஒலி."},
+{name:"4 எழுத்துச் சொற்கள்",items:["book","look","cook","fish","dish","milk","hand","help","jump","frog","ship","tree","rain","door","ball","cake"],hint:"சொல்லை மெதுவாகப் பிரித்துப் படியுங்கள்."},
+{name:"5 எழுத்துச் சொற்கள்",items:["apple","bread","chair","plant","green","black","smile","house","water","happy","grape","clock"],hint:"சொல்லை சிறு பகுதிகளாகப் படியுங்கள்."},
+{name:"6 எழுத்துச் சொற்கள்",items:["school","friend","family","orange","window","little","mother","father","yellow","people"],hint:"முதலில் மெதுவாக; பிறகு முழுச் சொல்லாக."},
+{name:"7–10 எழுத்துச் சொற்கள்",items:["teacher","morning","holiday","picture","computer","beautiful","elephant","important","remember","yesterday"],hint:"சொல்லைப் பகுதிகளாகப் பிரித்துப் படியுங்கள்."},
+{name:"எளிய வாக்கியங்கள்",items:["I am a student.","This is a book.","I like to read.","The sun is hot.","My school is big.","She has a pen.","We play together.","I can read English."],hint:"ஒவ்வொரு சொல்லாக வாசித்து, பின்னர் முழு வாக்கியமாகச் சொல்லுங்கள்."},
+{name:"சிறிய வாசிப்புப் பயிற்சி",items:["I have a red bag. It is big. I take it to school.","This is my friend. We read a book. The book is fun.","The sun is up. The birds sing. I like the morning."],hint:"முதலில் கேளுங்கள்; பின்னர் நீங்களே வாசியுங்கள்."}
+];
+let li=Number(localStorage.getItem("lessonIndex")||0), ii=0;
+const $=id=>document.getElementById(id);
+function speak(t,rate=0.78){if(!("speechSynthesis"in window)){alert("இந்த உலாவியில் ஒலி வசதி இல்லை.");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang="en-IN";u.rate=rate;speechSynthesis.speak(u)}
+function renderList(){ $("lessonList").innerHTML="";lessons.forEach((l,i)=>{let b=document.createElement("button");b.className="lesson"+(i===li?" active":"");b.textContent=(i+1)+". "+l.name;b.onclick=()=>{li=i;ii=0;localStorage.setItem("lessonIndex",li);render()};$("lessonList").appendChild(b)})}
+function render(){let l=lessons[li];ii=Math.min(ii,l.items.length-1);$("lessonName").textContent="பாடம் "+(li+1)+" – "+l.name;$("counter").textContent=(ii+1)+" / "+l.items.length;$("display").textContent=l.items[ii];$("hint").textContent=l.hint;$("typeTarget").textContent=l.items[ii];$("typed").value="";$("feedback").textContent="";$("prev").disabled=ii===0&&li===0;$("next").textContent=ii===l.items.length-1?(li===lessons.length-1?"முடிந்தது ✓":"அடுத்த பாடம் →"):"அடுத்தது →";let p=Math.round((li/lessons.length)*100);$("bar").style.width=p+"%";$("progressText").textContent=p+"%";renderList()}
+$("listen").onclick=()=>speak(lessons[li].items[ii]);$("slow").onclick=()=>speak(lessons[li].items[ii],0.48);
+$("prev").onclick=()=>{if(ii>0)ii--;else if(li>0){li--;ii=lessons[li].items.length-1}render()};
+$("next").onclick=()=>{if(ii<lessons[li].items.length-1)ii++;else if(li<lessons.length-1){li++;ii=0}localStorage.setItem("lessonIndex",li);render()};
+$("sayTyped").onclick=()=>{let t=$("typed").value.trim();if(t)speak(t);else $("feedback").textContent="முதலில் ஏதாவது தட்டச்சு செய்யுங்கள்."};
+$("check").onclick=()=>{let a=$("typed").value.trim().toLowerCase(),b=lessons[li].items[ii].toLowerCase();$("feedback").textContent=a===b?"சரியான பதில்! நன்றாகச் செய்தீர்கள்.":"மீண்டும் முயற்சி செய்யுங்கள். சொல்லைக் கேட்டு எழுத்துகளை ஒப்பிடுங்கள்.";};
+const c=$("pad"),ctx=c.getContext("2d");ctx.lineWidth=10;ctx.lineCap="round";let drawing=false;
+function pos(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]}
+c.addEventListener("pointerdown",e=>{drawing=true;c.setPointerCapture(e.pointerId);let [x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y)});
+c.addEventListener("pointermove",e=>{if(!drawing)return;let [x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke()});
+c.addEventListener("pointerup",()=>drawing=false);c.addEventListener("pointercancel",()=>drawing=false);
+$("clear").onclick=()=>ctx.clearRect(0,0,c.width,c.height);
+if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+render();
+</script></body></html>
