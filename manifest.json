@@ -1,10 +1,12 @@
 {
-  "name": "வண்ண ஆங்கிலப் பயிற்சி",
-  "short_name": "ஆங்கிலப் பயிற்சி",
-  "start_url": "./",
+  "name": "SHANMUGAM English to Tamil Learning & Speaking",
+  "short_name": "Shanmugam English",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#fff1f6",
-  "theme_color": "#6558d3",
+  "background_color": "#e9f7ff",
+  "theme_color": "#5421b8",
+  "description": "English words, Tamil meanings, speaking practice, sentences and stories.",
   "icons": [
     {
       "src": "icon-192.png",
